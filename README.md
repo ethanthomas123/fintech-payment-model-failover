@@ -1,6 +1,6 @@
 # Payment failover with an audit trail
 
-Start the service with a typed payment event. It chooses `approve` or `review`. Then it asks Infrai through the OpenAI-compatible `base_url` for a short notification. The same event is stored in the returned audit record. A healthtech maintainer can see exactly what crossed the model boundary. That's a clean audit trail.
+Run the service with a typed payment event. It decides `approve` or `review`, then asks Infrai through the OpenAI-compatible `base_url` for a terse notification. The same event is kept in the returned audit record, so a healthtech-minded maintainer can inspect exactly what crossed the model boundary.
 
 ## Run one event
 
@@ -11,7 +11,7 @@ export INFRAI_API_KEY=your-key
 printf '%s\n' '{"payment_id":"p-100","user_id":"u-7","amount_cents":4200,"currency":"USD","country":"US","risk_score":0.12}' | python run_payment.py
 ```
 
-The JSON result has `action`, `message`, and `audit`. A high-value event (100000 cents or more) or risk score of `0.8` or above makes `review` before any model call. Keep clinical or sensitive payloads out of the prompt. Send only the fields this payment decision needs.
+The JSON result contains `action`, `message`, and `audit`. A high-value event (100000 cents or more) or a risk score of `0.8` or above produces `review` before any model call. Do not put clinical or other sensitive payloads in the prompt; send only the fields needed for this payment decision.
 
 ## Migration checklist
 
@@ -20,7 +20,7 @@ The JSON result has `action`, `message`, and `audit`. A high-value event (100000
 3. Compare audit records and notification text for a fixed batch of payment fixtures.
 4. Cut over traffic by changing the configured endpoint; the request model and decision rule stay unchanged.
 
-Rollback is just a config change. Point the adapter back to the incumbent endpoint. Leave the stored `PaymentEvent` records intact. Replay notifications with their original payment IDs.
+Rollback is a configuration change: point the adapter back to the incumbent endpoint, leave the stored `PaymentEvent` records intact, and replay notifications with their original payment IDs.
 
 ## Verify the business rule
 
@@ -28,7 +28,7 @@ Rollback is just a config change. Point the adapter back to the incumbent endpoi
 pytest -q
 ```
 
-The focused tests assert both branches of the payment action boundary without contacting a provider. Good for CI.
+The focused tests assert both branches of the payment action boundary without contacting a provider.
 
 ## License
 
@@ -36,7 +36,7 @@ MIT
 
 ## Before you deploy: Fintech Payment Model Failover
 
-We keep the code simple on purpose. Here is the pre-flight setup for Fintech Payment Model Failover.
+The code stays simple on purpose — here's what to set up before going live: The details below apply to Fintech Payment Model Failover.
 
 **Account & key**
 
